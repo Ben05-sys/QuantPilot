@@ -240,19 +240,23 @@ def _earnings_soon(days: pd.Series, when: pd.Series, state: pd.Series) -> pd.Ser
 
     A BMO report is never *not* overnight risk once it's under 24h out —
     it happens before any open, so `bmo` needs no session check at all.
-    `amc` is the mirror case, but the previous two fixes only excluded
-    `PRE` and `PREPRE`, missing `POSTPOST` — 8pm to midnight the evening
-    *before* the report, already under 24h away by the clock with the
-    whole regular session still ahead to exit before tonight's close.
-    `POSTPOST` costs nothing on the report's own day: AMC releases
-    cluster tight to the close, so by 8pm the print has already
-    happened and `days` has already gone negative, which is what keeps
-    a genuinely late print from being hidden by this exclusion. True
-    from the moment the regular session opens; false through PREPRE,
-    PRE and the evening-before POSTPOST, which between them cover every
-    hour before that open.
+    `amc` is the mirror case, but the previous fixes only excluded
+    `PRE`, `PREPRE` and `POSTPOST`, missing `CLOSED` — a Monday AMC
+    report is under 24h away by Sunday afternoon, and `CLOSED` is what
+    the venue reports for the whole weekend and every holiday in between,
+    not just the overnight gap either side of a trading day. Same
+    argument as `POSTPOST`: Monday's entire regular session is still
+    ahead to exit before that close, so Sunday is not yet the risk.
+    `CLOSED` costs nothing on the report's own day for the same reason
+    `POSTPOST` doesn't: by the time the market reopens after an AMC
+    release, that release has happened and `days` has already gone
+    negative. True from the moment the regular session opens; false
+    through PREPRE, PRE, the evening-before POSTPOST, and every hour the
+    venue is flatly `CLOSED`, which between them cover every hour before
+    that open.
     """
-    pre, known = state.isin(("PRE", "PREPRE", "POSTPOST")), state.notna()
+    pre = state.isin(("PRE", "PREPRE", "POSTPOST", "CLOSED"))
+    known = state.notna()
     dmh, amc, bmo = when == "DMH", when == "AMC", when == "BMO"
     soon = days.between(0, 1, inclusive="left") & (dmh | bmo | (amc & ~pre))
     return soon.where(when.notna() & (dmh | known), None)

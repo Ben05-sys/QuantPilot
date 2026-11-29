@@ -438,12 +438,13 @@ def main():
     print("\nearnings-soon overnight exposure")
     from app.universe import _earnings_soon
     idx = ["AMC_OPEN", "AMC_SHUT", "AMC_WAIT", "AMC_NIGHT", "AMC_PREV_EVE",
-           "BMO_SHUT", "BMO_OPEN", "NOSTATE"]
-    days = pd.Series([0.3] * 8, index=idx)
-    when = pd.Series(["AMC", "AMC", "AMC", "AMC", "AMC", "BMO", "BMO", "AMC"],
-                     index=idx)
+           "AMC_WEEKEND", "BMO_SHUT", "BMO_OPEN", "NOSTATE"]
+    days = pd.Series([0.3] * 9, index=idx)
+    when = pd.Series(
+        ["AMC", "AMC", "AMC", "AMC", "AMC", "AMC", "BMO", "BMO", "AMC"],
+        index=idx)
     state = pd.Series(["REGULAR", "POST", "PRE", "PREPRE", "POSTPOST",
-                       "PRE", "REGULAR", None], index=idx)
+                       "CLOSED", "PRE", "REGULAR", None], index=idx)
     soon = _earnings_soon(days, when, state)
     check("AMC tonight while the session is open is overnight risk",
           soon["AMC_OPEN"] is True)
@@ -462,6 +463,10 @@ def main():
           "POSTPOST is still hours ahead of tomorrow's own regular "
           "session, not the report's own POSTPOST after the print",
           soon["AMC_PREV_EVE"] is False)
+    check("a Monday AMC report is not yet risk from a Sunday CLOSED "
+          "venue — Monday's whole regular session is still ahead to "
+          "exit before that close, same as the evening-before case",
+          soon["AMC_WEEKEND"] is False)
     check("BMO before tomorrow's open, session already shut, is risk",
           soon["BMO_SHUT"] is True)
     check("BMO before tomorrow's open is the same overnight risk while "
