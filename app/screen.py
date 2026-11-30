@@ -653,6 +653,14 @@ FILTER_SPECS = [
         ("Above both", "fromsma50 > 0 and fromsma200 > 0"),
         ("Below both", "fromsma50 < 0 and fromsma200 < 0"),
         ("Golden cross", "sma50 > sma200")]),
+    # "Golden cross" above is a boolean — crossed or not. This is how far:
+    # a stock one week past the cross and one six months past it both read
+    # "Above SMA200" the same way the plain dropdown can't tell apart.
+    # Second of the volatility-queue dropdowns the ATR one below started.
+    ("smaspread", "Golden Cross Distance", [
+        ("Any", ""), ("Above 200-day", "smaspread > 0"),
+        ("Crossed 5%+", "smaspread > 5"),
+        ("Below 200-day", "smaspread < 0")]),
     # True range as a percent of price — already screenable by typing
     # `atr`, but with no dropdown entry a filter-bar-only user had no way
     # to ask for it at all.

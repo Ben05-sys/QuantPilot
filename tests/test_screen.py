@@ -60,6 +60,7 @@ def main():
     df["chg"] = df["change_pct"]
     df["sma50"] = df["price"] / (1 + df["pct_from_sma50"] / 100)
     df["sma200"] = df["sma50"] * 0.95
+    df["sma_spread"] = (df["sma50"] - df["sma200"]) / df["sma200"] * 100
     df["eps_ttm"] = df["price"] / df["pe"]
     df["quote_type"] = ["EQUITY"] * 5 + ["ETF"]
     # XOM gapped up and held it on real volume; NVDA gapped as big but gave
@@ -757,6 +758,15 @@ def main():
           "narrows safely stale",
           "sma_spread" in screen.STATIC_SAFE
           and "sma_spread" not in screen.LIVE_COLUMNS)
+    crossed = screen.filters_to_expr({"smaspread": "Crossed 5%+"})
+    check("SMA spread dropdown catches the name that's pulled away from "
+          "its 200-day",
+          syms(ss[screen.mask(ss, crossed)]) == ["CROSSED"],
+          syms(ss[screen.mask(ss, crossed)]))
+    below = screen.filters_to_expr({"smaspread": "Below 200-day"})
+    check("and the below bucket catches the one still under it",
+          syms(ss[screen.mask(ss, below)]) == ["BELOW"],
+          syms(ss[screen.mask(ss, below)]))
 
     print("\nearnings yield")
     ey = derive(pd.DataFrame({
