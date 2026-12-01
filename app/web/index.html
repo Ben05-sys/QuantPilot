@@ -2859,6 +2859,13 @@ function renderTicker(d){
   kv("Turnover %", st.turnover_pct!=null ? nf(st.turnover_pct,2)+"%" : "—");
   kv("Day range", (q.day_low!=null? nf(q.day_low,2):"—")+" – "
      +(q.day_high!=null? nf(q.day_high,2):"—"));
+  // Where today's price sits within the range above, 0 at the low and 100
+  // at the high — already screenable as dayrange and behind the "Closing
+  // at the Highs" preset, but never its own row, so there was no way to
+  // read it for just this one stock without running that screen. Blank,
+  // not 50, on a name with no range yet to sit inside.
+  kv("Day range position", st.day_range_pct!=null
+     ? nf(st.day_range_pct,1)+"%" : "—");
   // The overnight move alone — open against yesterday's close, before the
   // session added anything of its own. Pairs with "Since open" below: gap
   // first, then the session's own move, so the two never get conflated.
