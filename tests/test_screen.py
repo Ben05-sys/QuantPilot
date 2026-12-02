@@ -221,6 +221,15 @@ def main():
     check("and the quiet bucket catches the rest of that same range",
           syms(df[screen.mask(df, quiet)]) == ["AAPL", "JNJ", "SPY"],
           syms(df[screen.mask(df, quiet)]))
+    building = screen.filters_to_expr({"voltrend": "Building 120%+"})
+    check("volume trend dropdown catches everyone building, not just JNJ",
+          syms(df[screen.mask(df, building)]) ==
+          ["JNJ", "NVDA", "PENNY", "XOM"],
+          syms(df[screen.mask(df, building)]))
+    drying = screen.filters_to_expr({"voltrend": "Drying up <100%"})
+    check("and the drying-up bucket catches the one name below it",
+          syms(df[screen.mask(df, drying)]) == ["AAPL"],
+          syms(df[screen.mask(df, drying)]))
     check("describe splits top-level ands",
           screen.describe("mcap > 10b and chg > 3") ==
           ["mcap > 10b", "chg > 3"],

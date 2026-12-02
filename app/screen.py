@@ -668,6 +668,13 @@ FILTER_SPECS = [
         ("Any", ""), ("Quiet <2%", "atrpct < 2"),
         ("Normal 2-6%", "2 < atrpct < 6"),
         ("Wild 6%+", "atrpct > 6")]),
+    # 10-day average volume against the 3-month average, as a percent.
+    # `voltrend` has been screenable by typing since Quiet Accumulation
+    # shipped, but like `atr` above it had no dropdown entry of its own.
+    ("voltrend", "Volume Trend", [
+        ("Any", ""), ("Drying up <100%", "voltrend < 100"),
+        ("Steady 100-120%", "100 < voltrend < 120"),
+        ("Building 120%+", "voltrend > 120")]),
     ("div", "Dividend", [
         ("Any", ""), ("Pays", "div > 0"), ("Over 2%", "div > 2"),
         ("Over 4%", "div > 4"), ("None", "div == 0 or div != div")]),
