@@ -230,6 +230,14 @@ def main():
     check("and the drying-up bucket catches the one name below it",
           syms(df[screen.mask(df, drying)]) == ["AAPL"],
           syms(df[screen.mask(df, drying)]))
+    uncovered = screen.filters_to_expr({"payout": "Uncovered 100%+"})
+    check("payout dropdown catches the dividend not covered by earnings",
+          syms(df[screen.mask(df, uncovered)]) == ["XOM"],
+          syms(df[screen.mask(df, uncovered)]))
+    covered = screen.filters_to_expr({"payout": "Covered <75%"})
+    check("and the covered bucket catches the one that's safe",
+          syms(df[screen.mask(df, covered)]) == ["JNJ"],
+          syms(df[screen.mask(df, covered)]))
     check("describe splits top-level ands",
           screen.describe("mcap > 10b and chg > 3") ==
           ["mcap > 10b", "chg > 3"],

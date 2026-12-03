@@ -678,6 +678,14 @@ FILTER_SPECS = [
     ("div", "Dividend", [
         ("Any", ""), ("Pays", "div > 0"), ("Over 2%", "div > 2"),
         ("Over 4%", "div > 4"), ("None", "div == 0 or div != div")]),
+    # A yield alone doesn't say the payment is safe — the "Covered
+    # Dividend" preset already screens on this, but `payout` has been
+    # typeable since then with no dropdown entry of its own, same gap
+    # `atr` and `voltrend` had.
+    ("payout", "Payout Ratio", [
+        ("Any", ""), ("Covered <75%", "0 < payout < 75"),
+        ("Tight 75-100%", "75 < payout < 100"),
+        ("Uncovered 100%+", "payout > 100")]),
     ("exdiv", "Ex-Dividend", [
         ("Any", ""),
         ("Goes ex today", "-1 < exdiv < 1"),
