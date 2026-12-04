@@ -647,6 +647,14 @@ FILTER_SPECS = [
         ("Near high (<10%)", "from52high > -10"),
         ("Near low (<10%)", "from52low < 10"),
         ("Down 50%+", "from52high < -50")]),
+    # Where today's price sits in today's high/low, 0 to 100 — already
+    # shown in the ticker panel and behind "Closing at the Highs", but
+    # like `range52` above it had no dropdown of its own for a
+    # filter-bar-only user to ask for it.
+    ("dayrange", "Day Range Position", [
+        ("Any", ""), ("Near day's high (>90%)", "dayrange > 90"),
+        ("Upper half", "dayrange > 50"), ("Lower half", "dayrange < 50"),
+        ("Near day's low (<10%)", "dayrange < 10")]),
     ("sma", "Moving Avg", [
         ("Any", ""), ("Above SMA50", "fromsma50 > 0"),
         ("Above SMA200", "fromsma200 > 0"),

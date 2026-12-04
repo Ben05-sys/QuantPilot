@@ -74,6 +74,12 @@ def main():
     # but is too choppy, AAPL and SPY are flat but volume isn't building.
     df["volume_trend"] = [160.0, 90.0, 200.0, 300.0, 135.0, 110.0]
     df["atr_pct"] = [5.0, 1.5, 4.0, 15.0, 1.8, 1.0]
+    # Day range, hand-picked so XOM sits near today's high, SPY near
+    # today's low, and the rest fall in between.
+    df["day_low"] = [180.0, 238.0, 114.0, 0.40, 161.0, 738.0]
+    df["day_high"] = [186.0, 242.5, 118.6, 0.50, 163.0, 750.0]
+    df["day_range_pct"] = ((df["price"] - df["day_low"])
+                           / (df["day_high"] - df["day_low"]) * 100)
     df["industry"] = ["Semiconductors", "Computer Manufacturing",
                       "Integrated oil", "Biotechnology: Laboratory",
                       "Pharmaceutical", None]
@@ -238,6 +244,15 @@ def main():
     check("and the covered bucket catches the one that's safe",
           syms(df[screen.mask(df, covered)]) == ["JNJ"],
           syms(df[screen.mask(df, covered)]))
+    near_high = screen.filters_to_expr(
+        {"dayrange": "Near day's high (>90%)"})
+    check("day range dropdown catches the one closing on today's high",
+          syms(df[screen.mask(df, near_high)]) == ["XOM"],
+          syms(df[screen.mask(df, near_high)]))
+    near_low = screen.filters_to_expr({"dayrange": "Near day's low (<10%)"})
+    check("and the near-low bucket catches the one sitting on today's low",
+          syms(df[screen.mask(df, near_low)]) == ["SPY"],
+          syms(df[screen.mask(df, near_low)]))
     check("describe splits top-level ands",
           screen.describe("mcap > 10b and chg > 3") ==
           ["mcap > 10b", "chg > 3"],
