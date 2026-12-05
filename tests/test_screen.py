@@ -471,13 +471,14 @@ def main():
     print("\nearnings-soon overnight exposure")
     from app.universe import _earnings_soon
     idx = ["AMC_OPEN", "AMC_SHUT", "AMC_WAIT", "AMC_NIGHT", "AMC_PREV_EVE",
-           "AMC_WEEKEND", "BMO_SHUT", "BMO_OPEN", "NOSTATE"]
-    days = pd.Series([0.3] * 9, index=idx)
+           "AMC_WEEKEND", "BMO_SHUT", "BMO_OPEN", "BMO_NOSTATE", "NOSTATE"]
+    days = pd.Series([0.3] * 10, index=idx)
     when = pd.Series(
-        ["AMC", "AMC", "AMC", "AMC", "AMC", "AMC", "BMO", "BMO", "AMC"],
+        ["AMC", "AMC", "AMC", "AMC", "AMC", "AMC", "BMO", "BMO", "BMO",
+         "AMC"],
         index=idx)
     state = pd.Series(["REGULAR", "POST", "PRE", "PREPRE", "POSTPOST",
-                       "CLOSED", "PRE", "REGULAR", None], index=idx)
+                       "CLOSED", "PRE", "REGULAR", None, None], index=idx)
     soon = _earnings_soon(days, when, state)
     check("AMC tonight while the session is open is overnight risk",
           soon["AMC_OPEN"] is True)
@@ -505,7 +506,12 @@ def main():
     check("BMO before tomorrow's open is the same overnight risk while "
           "the session is still open, not just once it has shut",
           soon["BMO_OPEN"] is True)
-    check("no session state to read is null, not a guess",
+    check("BMO is risk even with no market_state to read at all — it "
+          "happens before any open, so it needs no session check, "
+          "unlike AMC below which genuinely can't tell without one",
+          soon["BMO_NOSTATE"] is True)
+    check("no session state to read is null, not a guess, for AMC, "
+          "which actually needs it",
           soon["NOSTATE"] is None)
     check("soon resolves and is live, not static-safe",
           screen.resolve("soon") == "earnings_soon"

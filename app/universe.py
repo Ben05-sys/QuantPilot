@@ -239,8 +239,12 @@ def _earnings_soon(days: pd.Series, when: pd.Series, state: pd.Series) -> pd.Ser
     risk. Null, never False, with no date or session state to judge it.
 
     A BMO report is never *not* overnight risk once it's under 24h out —
-    it happens before any open, so `bmo` needs no session check at all.
-    `amc` is the mirror case, but the previous fixes only excluded
+    it happens before any open, so `bmo` needs no session check at all,
+    and that includes a missing one: the final null-out below used to
+    require a known `state` for every `when` but `dmh`, so a BMO report
+    read as unknown risk rather than true risk on a row with no
+    `market_state` at all, the one case the line above says should never
+    need it. `amc` is the mirror case, but the previous fixes only excluded
     `PRE`, `PREPRE` and `POSTPOST`, missing `CLOSED` — a Monday AMC
     report is under 24h away by Sunday afternoon, and `CLOSED` is what
     the venue reports for the whole weekend and every holiday in between,
@@ -259,7 +263,7 @@ def _earnings_soon(days: pd.Series, when: pd.Series, state: pd.Series) -> pd.Ser
     known = state.notna()
     dmh, amc, bmo = when == "DMH", when == "AMC", when == "BMO"
     soon = days.between(0, 1, inclusive="left") & (dmh | bmo | (amc & ~pre))
-    return soon.where(when.notna() & (dmh | known), None)
+    return soon.where(when.notna() & (dmh | bmo | known), None)
 
 
 def derive(df: pd.DataFrame) -> pd.DataFrame:
