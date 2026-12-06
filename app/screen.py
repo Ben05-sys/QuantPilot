@@ -647,6 +647,14 @@ FILTER_SPECS = [
         ("Near high (<10%)", "from52high > -10"),
         ("Near low (<10%)", "from52low < 10"),
         ("Down 50%+", "from52high < -50")]),
+    # `range52` above measures distance from one endpoint; this is where
+    # price sits *between* both, 0 to 100 — the 52-week sibling of
+    # `dayrange` below, which asks the identical question one timeframe
+    # down and already has its own dropdown.
+    ("pos52", "52W Range Position", [
+        ("Any", ""), ("Near 52w high (>90%)", "pos52 > 90"),
+        ("Upper half", "pos52 > 50"), ("Lower half", "pos52 < 50"),
+        ("Near 52w low (<10%)", "pos52 < 10")]),
     # Where today's price sits in today's high/low, 0 to 100 — already
     # shown in the ticker panel and behind "Closing at the Highs", but
     # like `range52` above it had no dropdown of its own for a

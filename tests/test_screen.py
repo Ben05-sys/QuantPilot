@@ -80,6 +80,9 @@ def main():
     df["day_high"] = [186.0, 242.5, 118.6, 0.50, 163.0, 750.0]
     df["day_range_pct"] = ((df["price"] - df["day_low"])
                            / (df["day_high"] - df["day_low"]) * 100)
+    # Where price sits in the 52-week range — NVDA near its 52w high,
+    # PENNY near its 52w low, the rest spread across the middle.
+    df["pct_52w_range"] = [96.0, 65.0, 40.0, 3.0, 55.0, 50.0]
     df["industry"] = ["Semiconductors", "Computer Manufacturing",
                       "Integrated oil", "Biotechnology: Laboratory",
                       "Pharmaceutical", None]
@@ -253,6 +256,15 @@ def main():
     check("and the near-low bucket catches the one sitting on today's low",
           syms(df[screen.mask(df, near_low)]) == ["SPY"],
           syms(df[screen.mask(df, near_low)]))
+    near_52_high = screen.filters_to_expr(
+        {"pos52": "Near 52w high (>90%)"})
+    check("52-week range dropdown catches the one near its own 52w high",
+          syms(df[screen.mask(df, near_52_high)]) == ["NVDA"],
+          syms(df[screen.mask(df, near_52_high)]))
+    near_52_low = screen.filters_to_expr({"pos52": "Near 52w low (<10%)"})
+    check("and the near-low bucket catches the one near its own 52w low",
+          syms(df[screen.mask(df, near_52_low)]) == ["PENNY"],
+          syms(df[screen.mask(df, near_52_low)]))
     check("describe splits top-level ands",
           screen.describe("mcap > 10b and chg > 3") ==
           ["mcap > 10b", "chg > 3"],
