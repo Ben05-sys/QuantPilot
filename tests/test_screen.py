@@ -83,6 +83,9 @@ def main():
     # Where price sits in the 52-week range — NVDA near its 52w high,
     # PENNY near its 52w low, the rest spread across the middle.
     df["pct_52w_range"] = [96.0, 65.0, 40.0, 3.0, 55.0, 50.0]
+    # XOM trades well below its sector's average P/E, NVDA well above its
+    # own; AAPL and JNJ sit close enough to theirs to be unremarkable.
+    df["pe_spread"] = [30.0, -5.0, -35.0, np.nan, -10.0, np.nan]
     df["industry"] = ["Semiconductors", "Computer Manufacturing",
                       "Integrated oil", "Biotechnology: Laboratory",
                       "Pharmaceutical", None]
@@ -247,6 +250,14 @@ def main():
     check("and the covered bucket catches the one that's safe",
           syms(df[screen.mask(df, covered)]) == ["JNJ"],
           syms(df[screen.mask(df, covered)]))
+    rich = screen.filters_to_expr({"pespread": "Rich (20%+ above)"})
+    check("P/E vs sector dropdown catches the one priced well above peers",
+          syms(df[screen.mask(df, rich)]) == ["NVDA"],
+          syms(df[screen.mask(df, rich)]))
+    cheap = screen.filters_to_expr({"pespread": "Cheap (20%+ below)"})
+    check("and the cheap bucket catches the one priced well below them",
+          syms(df[screen.mask(df, cheap)]) == ["XOM"],
+          syms(df[screen.mask(df, cheap)]))
     near_high = screen.filters_to_expr(
         {"dayrange": "Near day's high (>90%)"})
     check("day range dropdown catches the one closing on today's high",

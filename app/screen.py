@@ -702,6 +702,13 @@ FILTER_SPECS = [
         ("Any", ""), ("Covered <75%", "0 < payout < 75"),
         ("Tight 75-100%", "75 < payout < 100"),
         ("Uncovered 100%+", "payout > 100")]),
+    # Cheap or rich against actual peers, not the whole market — a 30 P/E
+    # is unremarkable in software and alarming in utilities. `pespread`
+    # has been typeable since it shipped with no dropdown entry of its
+    # own, same gap `atr`, `voltrend`, and `payout` above had.
+    ("pespread", "P/E vs Sector", [
+        ("Any", ""), ("Cheap (20%+ below)", "pespread < -20"),
+        ("Rich (20%+ above)", "pespread > 20")]),
     ("exdiv", "Ex-Dividend", [
         ("Any", ""),
         ("Goes ex today", "-1 < exdiv < 1"),
