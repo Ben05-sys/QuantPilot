@@ -73,6 +73,9 @@ def main():
     # JNJ is quietly building volume on a flat tape; NVDA has the volume
     # but is too choppy, AAPL and SPY are flat but volume isn't building.
     df["volume_trend"] = [160.0, 90.0, 200.0, 300.0, 135.0, 110.0]
+    # XOM and PENNY turn over a big slice of their float today; AAPL and
+    # JNJ barely move theirs; NVDA and SPY sit in between.
+    df["turnover_pct"] = [1.2, 0.3, 6.5, 8.0, 0.1, 3.0]
     df["atr_pct"] = [5.0, 1.5, 4.0, 15.0, 1.8, 1.0]
     # Day range, hand-picked so XOM sits near today's high, SPY near
     # today's low, and the rest fall in between.
@@ -250,6 +253,14 @@ def main():
     check("and the covered bucket catches the one that's safe",
           syms(df[screen.mask(df, covered)]) == ["JNJ"],
           syms(df[screen.mask(df, covered)]))
+    extreme = screen.filters_to_expr({"turnoverpct": "Extreme 5%+"})
+    check("turnover dropdown catches the names churning most of their float",
+          syms(df[screen.mask(df, extreme)]) == ["PENNY", "XOM"],
+          syms(df[screen.mask(df, extreme)]))
+    quiet_to = screen.filters_to_expr({"turnoverpct": "Quiet <0.5%"})
+    check("and the quiet bucket catches the ones barely trading their float",
+          syms(df[screen.mask(df, quiet_to)]) == ["AAPL", "JNJ"],
+          syms(df[screen.mask(df, quiet_to)]))
     rich = screen.filters_to_expr({"pespread": "Rich (20%+ above)"})
     check("P/E vs sector dropdown catches the one priced well above peers",
           syms(df[screen.mask(df, rich)]) == ["NVDA"],

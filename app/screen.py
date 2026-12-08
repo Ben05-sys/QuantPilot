@@ -691,6 +691,17 @@ FILTER_SPECS = [
         ("Any", ""), ("Drying up <100%", "voltrend < 100"),
         ("Steady 100-120%", "100 < voltrend < 120"),
         ("Building 120%+", "voltrend > 120")]),
+    # Today's volume against the whole float, not against this name's own
+    # average — `voltrend` above asks whether an elevation has become the
+    # new normal; this asks how much of the share count actually changed
+    # hands today, which a thinly floated name can do without even
+    # registering as elevated by that measure. Typeable since it shipped,
+    # same gap `atr` and `voltrend` had before their own dropdowns.
+    ("turnoverpct", "Turnover %", [
+        ("Any", ""), ("Quiet <0.5%", "turnoverpct < 0.5"),
+        ("Normal 0.5-2%", "0.5 < turnoverpct < 2"),
+        ("Active 2-5%", "2 < turnoverpct < 5"),
+        ("Extreme 5%+", "turnoverpct > 5")]),
     ("div", "Dividend", [
         ("Any", ""), ("Pays", "div > 0"), ("Over 2%", "div > 2"),
         ("Over 4%", "div > 4"), ("None", "div == 0 or div != div")]),
