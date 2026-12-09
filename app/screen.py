@@ -720,6 +720,12 @@ FILTER_SPECS = [
     ("pespread", "P/E vs Sector", [
         ("Any", ""), ("Cheap (20%+ below)", "pespread < -20"),
         ("Rich (20%+ above)", "pespread > 20")]),
+    # The same question for names a P/E can't price at all — a loss-maker
+    # or a richly-valued grower still has a book value. `pbspread` has
+    # been typeable since it shipped, same gap `pespread` just closed.
+    ("pbspread", "P/B vs Sector", [
+        ("Any", ""), ("Cheap (20%+ below)", "pbspread < -20"),
+        ("Rich (20%+ above)", "pbspread > 20")]),
     ("exdiv", "Ex-Dividend", [
         ("Any", ""),
         ("Goes ex today", "-1 < exdiv < 1"),

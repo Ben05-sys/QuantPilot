@@ -89,6 +89,9 @@ def main():
     # XOM trades well below its sector's average P/E, NVDA well above its
     # own; AAPL and JNJ sit close enough to theirs to be unremarkable.
     df["pe_spread"] = [30.0, -5.0, -35.0, np.nan, -10.0, np.nan]
+    # Same shape as pe_spread but independent values, so a test that
+    # confused the two columns would still fail.
+    df["pb_spread"] = [25.0, -8.0, -30.0, np.nan, -12.0, np.nan]
     df["industry"] = ["Semiconductors", "Computer Manufacturing",
                       "Integrated oil", "Biotechnology: Laboratory",
                       "Pharmaceutical", None]
@@ -269,6 +272,14 @@ def main():
     check("and the cheap bucket catches the one priced well below them",
           syms(df[screen.mask(df, cheap)]) == ["XOM"],
           syms(df[screen.mask(df, cheap)]))
+    rich_pb = screen.filters_to_expr({"pbspread": "Rich (20%+ above)"})
+    check("P/B vs sector dropdown catches the one priced well above peers",
+          syms(df[screen.mask(df, rich_pb)]) == ["NVDA"],
+          syms(df[screen.mask(df, rich_pb)]))
+    cheap_pb = screen.filters_to_expr({"pbspread": "Cheap (20%+ below)"})
+    check("and the cheap bucket catches the one priced well below them",
+          syms(df[screen.mask(df, cheap_pb)]) == ["XOM"],
+          syms(df[screen.mask(df, cheap_pb)]))
     near_high = screen.filters_to_expr(
         {"dayrange": "Near day's high (>90%)"})
     check("day range dropdown catches the one closing on today's high",
