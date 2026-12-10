@@ -92,6 +92,11 @@ def main():
     # Same shape as pe_spread but independent values, so a test that
     # confused the two columns would still fail.
     df["pb_spread"] = [25.0, -8.0, -30.0, np.nan, -12.0, np.nan]
+    # NVDA runs well ahead of its own sector today, XOM well behind;
+    # AAPL and JNJ are close enough to their sector's move to be
+    # unremarkable, same shape as pe_spread/pb_spread above but
+    # independent values.
+    df["rs_sector"] = [6.0, -1.0, -5.0, np.nan, 1.0, np.nan]
     df["industry"] = ["Semiconductors", "Computer Manufacturing",
                       "Integrated oil", "Biotechnology: Laboratory",
                       "Pharmaceutical", None]
@@ -280,6 +285,14 @@ def main():
     check("and the cheap bucket catches the one priced well below them",
           syms(df[screen.mask(df, cheap_pb)]) == ["XOM"],
           syms(df[screen.mask(df, cheap_pb)]))
+    beating = screen.filters_to_expr({"rs": "Beating by 3%+"})
+    check("RS vs sector dropdown catches the one running ahead of its peers",
+          syms(df[screen.mask(df, beating)]) == ["NVDA"],
+          syms(df[screen.mask(df, beating)]))
+    lagging = screen.filters_to_expr({"rs": "Lagging by 3%+"})
+    check("and the lagging bucket catches the one running behind them",
+          syms(df[screen.mask(df, lagging)]) == ["XOM"],
+          syms(df[screen.mask(df, lagging)]))
     near_high = screen.filters_to_expr(
         {"dayrange": "Near day's high (>90%)"})
     check("day range dropdown catches the one closing on today's high",

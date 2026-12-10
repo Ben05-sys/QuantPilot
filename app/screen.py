@@ -726,6 +726,13 @@ FILTER_SPECS = [
     ("pbspread", "P/B vs Sector", [
         ("Any", ""), ("Cheap (20%+ below)", "pbspread < -20"),
         ("Rich (20%+ above)", "pbspread > 20")]),
+    # "Beating Its Sector" already screens on this as a preset, and it is
+    # the one relative-strength reading in `derive()` with no dropdown of
+    # its own — `rs` has been typeable since rs_sector shipped, the same
+    # gap `pespread` and `pbspread` just closed for the value side.
+    ("rs", "RS vs Sector", [
+        ("Any", ""), ("Beating by 3%+", "rs > 3"),
+        ("Lagging by 3%+", "rs < -3")]),
     ("exdiv", "Ex-Dividend", [
         ("Any", ""),
         ("Goes ex today", "-1 < exdiv < 1"),
