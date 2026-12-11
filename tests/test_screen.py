@@ -62,6 +62,7 @@ def main():
     df["sma200"] = df["sma50"] * 0.95
     df["sma_spread"] = (df["sma50"] - df["sma200"]) / df["sma200"] * 100
     df["eps_ttm"] = df["price"] / df["pe"]
+    df["earnings_yield"] = df["eps_ttm"] / df["price"] * 100
     df["quote_type"] = ["EQUITY"] * 5 + ["ETF"]
     # XOM gapped up and held it on real volume; NVDA gapped as big but gave
     # it back; AAPL held a gap too small to matter for relvol.
@@ -285,6 +286,15 @@ def main():
     check("and the cheap bucket catches the one priced well below them",
           syms(df[screen.mask(df, cheap_pb)]) == ["XOM"],
           syms(df[screen.mask(df, cheap_pb)]))
+    rich_ey = screen.filters_to_expr({"eyield": "Rich 6%+"})
+    check("earnings yield dropdown catches the name cheapest on its own "
+          "earnings, not just lowest P/E",
+          syms(df[screen.mask(df, rich_ey)]) == ["XOM"],
+          syms(df[screen.mask(df, rich_ey)]))
+    thin_ey = screen.filters_to_expr({"eyield": "Thin <3%"})
+    check("and the thin bucket catches the ones priced for growth",
+          syms(df[screen.mask(df, thin_ey)]) == ["AAPL", "NVDA"],
+          syms(df[screen.mask(df, thin_ey)]))
     beating = screen.filters_to_expr({"rs": "Beating by 3%+"})
     check("RS vs sector dropdown catches the one running ahead of its peers",
           syms(df[screen.mask(df, beating)]) == ["NVDA"],

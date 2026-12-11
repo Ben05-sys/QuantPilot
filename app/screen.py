@@ -624,6 +624,14 @@ FILTER_SPECS = [
         ("Any", ""), ("Profitable", "pe > 0"), ("Under 15", "0 < pe < 15"),
         ("Under 25", "0 < pe < 25"), ("Over 50", "pe > 50"),
         ("No earnings", "eps < 0")]),
+    # `pe` above is unusable the moment earnings go negative — a flipped,
+    # meaningless sign rather than a number. `earnings_yield` is the same
+    # ratio inverted, which stays well-behaved there and reads as a plain
+    # percent; it has been typeable as `eyield` since it shipped with no
+    # dropdown of its own, same gap `pespread` and `pbspread` had.
+    ("eyield", "Earnings Yield", [
+        ("Any", ""), ("Rich 6%+", "eyield > 6"), ("Fair 3-6%", "3 < eyield < 6"),
+        ("Thin <3%", "0 < eyield < 3"), ("Losing money", "eyield < 0")]),
     ("chg", "Change", [
         ("Any", ""), ("Up", "chg > 0"), ("Up 3%+", "chg > 3"),
         ("Up 5%+", "chg > 5"), ("Down", "chg < 0"), ("Down 3%+", "chg < -3"),
