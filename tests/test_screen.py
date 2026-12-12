@@ -98,6 +98,11 @@ def main():
     # unremarkable, same shape as pe_spread/pb_spread above but
     # independent values.
     df["rs_sector"] = [6.0, -1.0, -5.0, np.nan, 1.0, np.nan]
+    # Deliberately disagrees with rs_sector above: XOM lags its own
+    # sector but beats the whole tape, and JNJ is unremarkable against
+    # its sector while quietly losing to the market — proof the two
+    # readings aren't the same number twice.
+    df["rs_market"] = [1.0, -1.0, 4.0, np.nan, -4.0, np.nan]
     df["industry"] = ["Semiconductors", "Computer Manufacturing",
                       "Integrated oil", "Biotechnology: Laboratory",
                       "Pharmaceutical", None]
@@ -303,6 +308,16 @@ def main():
     check("and the lagging bucket catches the one running behind them",
           syms(df[screen.mask(df, lagging)]) == ["XOM"],
           syms(df[screen.mask(df, lagging)]))
+    beating_mkt = screen.filters_to_expr({"rsmkt": "Beating by 3%+"})
+    check("RS vs market dropdown catches XOM, not NVDA — a different "
+          "name than the sector version of this filter picks",
+          syms(df[screen.mask(df, beating_mkt)]) == ["XOM"],
+          syms(df[screen.mask(df, beating_mkt)]))
+    lagging_mkt = screen.filters_to_expr({"rsmkt": "Lagging by 3%+"})
+    check("and the lagging bucket catches JNJ, who looked unremarkable "
+          "against its own sector",
+          syms(df[screen.mask(df, lagging_mkt)]) == ["JNJ"],
+          syms(df[screen.mask(df, lagging_mkt)]))
     near_high = screen.filters_to_expr(
         {"dayrange": "Near day's high (>90%)"})
     check("day range dropdown catches the one closing on today's high",

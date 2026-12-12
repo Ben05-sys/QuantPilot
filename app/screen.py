@@ -741,6 +741,14 @@ FILTER_SPECS = [
     ("rs", "RS vs Sector", [
         ("Any", ""), ("Beating by 3%+", "rs > 3"),
         ("Lagging by 3%+", "rs < -3")]),
+    # `rs` above answers "beating its peers"; this answers "beating the
+    # tape" — a name can lag a hot sector while still outrunning the
+    # market, or sit unremarkably against its sector while quietly
+    # losing to it. `rsmkt` has been typeable since rs_market shipped,
+    # the same gap `rs` itself had before this dropdown.
+    ("rsmkt", "RS vs Market", [
+        ("Any", ""), ("Beating by 3%+", "rsmkt > 3"),
+        ("Lagging by 3%+", "rsmkt < -3")]),
     ("exdiv", "Ex-Dividend", [
         ("Any", ""),
         ("Goes ex today", "-1 < exdiv < 1"),
