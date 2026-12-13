@@ -94,13 +94,14 @@ from anywhere; right-click the tray icon for Open / Refresh / Quit.
 ## What it does
 
 **Screener** (`F2`) — the whole listed universe in a dense sortable grid.
-Eighteen Finviz-style dropdowns (sector, market cap, price, P/E, change,
-relative volume, volume, dollar volume, 52-week range, moving averages,
-volatility, dividend, ex-dividend, earnings, extended hours, country,
-ADR, type) plus a command line that takes free-text expressions. The
-grid virtualizes, so 7,000 rows scroll like 40. Prices tick in place,
-**green on an uptick and red on a
-downtick**.
+Twenty-nine Finviz-style dropdowns (sector, market cap, price, P/E, earnings
+yield, change, relative volume, volume, dollar volume, 52-week range, range
+position, day range position, moving averages, golden-cross distance,
+volatility, volume trend, turnover, dividend, payout ratio, P/E vs sector, P/B
+vs sector, relative strength vs sector, relative strength vs market,
+ex-dividend, earnings, extended hours, country, ADR, type) plus a command line
+that takes free-text expressions. The grid virtualizes, so 7,000 rows scroll
+like 40. Prices tick in place, **green on an uptick and red on a downtick**.
 
 **Heatmap** (`F3`) — squarified treemap grouped by sector, sized by market
 cap, coloured by percent change.
