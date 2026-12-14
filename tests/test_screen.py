@@ -722,6 +722,16 @@ def main():
               "market_cap": [1.0], "week52_high": [1.0], "week52_low": [1.0],
               "sma50": [1.0], "sma200": [1.0], "earnings_ts": [np.nan],
           }))["gap_pct"].isna().all())
+    gapup = screen.filters_to_expr({"gap": "Gapped up 4%+"})
+    check("gap dropdown catches the one that gapped up hard, not the one "
+          "that merely gapped",
+          syms(dv[screen.mask(dv, gapup)]) == ["CHEAP"],
+          syms(dv[screen.mask(dv, gapup)]))
+    gapdown = screen.filters_to_expr({"gap": "Gapped down 2%+"})
+    check("and the down bucket catches the one that gapped down, not the "
+          "flat one",
+          syms(dv[screen.mask(dv, gapdown)]) == ["DEAR"],
+          syms(dv[screen.mask(dv, gapdown)]))
 
     print("\ngap filled")
     check("gap up retraded through the prior close: filled",

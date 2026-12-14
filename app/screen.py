@@ -636,6 +636,15 @@ FILTER_SPECS = [
         ("Any", ""), ("Up", "chg > 0"), ("Up 3%+", "chg > 3"),
         ("Up 5%+", "chg > 5"), ("Down", "chg < 0"), ("Down 3%+", "chg < -3"),
         ("Down 5%+", "chg < -5")]),
+    # `chg` above is against yesterday's close and blends the overnight
+    # move in with the session. `gap` isolates just the overnight part —
+    # the one the "Gap-and-Go" preset already screens on at 4% — and like
+    # `pespread`, `payout`, and the rest above, it has been typeable since
+    # it shipped with no dropdown entry of its own.
+    ("gap", "Gap %", [
+        ("Any", ""), ("Gapped up", "gap > 0"), ("Gapped up 4%+", "gap > 4"),
+        ("Gapped down", "gap < 0"), ("Gapped down 2%+", "gap < -2"),
+        ("Flat <1%", "-1 < gap < 1")]),
     ("relvol", "Rel Volume", [
         ("Any", ""), ("Over 1.5", "relvol > 1.5"), ("Over 2", "relvol > 2"),
         ("Over 5", "relvol > 5"), ("Under 0.5", "relvol < 0.5")]),
