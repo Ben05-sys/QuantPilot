@@ -645,6 +645,14 @@ FILTER_SPECS = [
         ("Any", ""), ("Gapped up", "gap > 0"), ("Gapped up 4%+", "gap > 4"),
         ("Gapped down", "gap < 0"), ("Gapped down 2%+", "gap < -2"),
         ("Flat <1%", "-1 < gap < 1")]),
+    # `gap` above is the overnight part; this is the other half of the same
+    # split — the move since today's open, which can run the opposite way,
+    # a reversal `chg` and `gap` can't show on their own. Typeable since
+    # intraday_pct shipped, same dropdown gap `gap` itself had before.
+    ("intraday", "Intraday %", [
+        ("Any", ""), ("Up", "intraday > 0"), ("Up 2%+", "intraday > 2"),
+        ("Down", "intraday < 0"), ("Down 2%+", "intraday < -2"),
+        ("Flat <1%", "-1 < intraday < 1")]),
     ("relvol", "Rel Volume", [
         ("Any", ""), ("Over 1.5", "relvol > 1.5"), ("Over 2", "relvol > 2"),
         ("Over 5", "relvol > 5"), ("Under 0.5", "relvol < 0.5")]),

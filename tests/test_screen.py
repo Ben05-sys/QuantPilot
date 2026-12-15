@@ -822,6 +822,16 @@ def main():
               "market_cap": [1.0], "week52_high": [1.0], "week52_low": [1.0],
               "sma50": [1.0], "sma200": [1.0], "earnings_ts": [np.nan],
           }))["intraday_pct"].isna().all())
+    intraup = screen.filters_to_expr({"intraday": "Up 2%+"})
+    check("intraday dropdown catches the one that ran since the open, not "
+          "the one that merely gapped down",
+          syms(dv[screen.mask(dv, intraup)]) == ["DEAR"],
+          syms(dv[screen.mask(dv, intraup)]))
+    intradown = screen.filters_to_expr({"intraday": "Down 2%+"})
+    check("and the down bucket catches the one that sold off since the "
+          "open, even though it gapped up",
+          syms(dv[screen.mask(dv, intradown)]) == ["CHEAP"],
+          syms(dv[screen.mask(dv, intradown)]))
 
     print("\ntrue range")
     tr = derive(pd.DataFrame({
