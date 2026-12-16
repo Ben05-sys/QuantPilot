@@ -775,6 +775,28 @@ def main():
     check("gap_held needs today's high/low, so it isn't prefiltered stale",
           "gap_held" in screen.LIVE_COLUMNS
           and "gap_held" not in screen.STATIC_SAFE)
+    ghd = derive(pd.DataFrame({
+        "symbol": ["HELD", "BROKE", "FLAT"],
+        "name": ["HELD", "BROKE", "FLAT"], "sector": ["T"] * 3,
+        "price": [1.0] * 3, "change_pct": [0.0] * 3,
+        "volume": [1.0] * 3, "avg_volume_3m": [1.0] * 3,
+        "market_cap": [1.0] * 3, "week52_high": [1.0] * 3,
+        "week52_low": [1.0] * 3, "sma50": [1.0] * 3, "sma200": [1.0] * 3,
+        "earnings_ts": [np.nan] * 3,
+        "open": [11.0, 11.0, 10.0], "prev_close": [10.0, 10.0, 10.0],
+        "day_low": [11.2, 10.5, 9.8], "day_high": [12.0, 11.5, 10.2],
+    }))
+    held_f = screen.filters_to_expr({"gapheld": "Held"})
+    check("gap-held dropdown catches the one whose low never broke the "
+          "open, not the one that gapped and gave it back",
+          syms(ghd[screen.mask(ghd, held_f)]) == ["HELD"],
+          syms(ghd[screen.mask(ghd, held_f)]))
+    broke_f = screen.filters_to_expr(
+        {"gapheld": "Broke — gave back the open"})
+    check("the broke bucket catches the gap that failed, not the flat "
+          "open with nothing to hold",
+          syms(ghd[screen.mask(ghd, broke_f)]) == ["BROKE"],
+          syms(ghd[screen.mask(ghd, broke_f)]))
 
     print("\nextended-hours confirmation")
     from app.universe import derive as _derive_ext

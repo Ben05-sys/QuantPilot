@@ -645,6 +645,17 @@ FILTER_SPECS = [
         ("Any", ""), ("Gapped up", "gap > 0"), ("Gapped up 4%+", "gap > 4"),
         ("Gapped down", "gap < 0"), ("Gapped down 2%+", "gap < -2"),
         ("Flat <1%", "-1 < gap < 1")]),
+    # `gap` above is the overnight move; this is whether the open itself
+    # held as a floor or ceiling for the rest of the session — the other
+    # half of what "Gap-and-Go" screens on, typeable as `gapheld` since it
+    # shipped but with no dropdown of its own until now. "Broke" is
+    # written against `gap != 0` rather than a bare `not gapheld`: a flat
+    # open has no gap to hold, so `gap_held` reads null there, not False,
+    # and negating a null would wrongly count every untouched name as a
+    # broken gap.
+    ("gapheld", "Gap Held", [
+        ("Any", ""), ("Held", "gapheld"),
+        ("Broke — gave back the open", "gap != 0 and not gapheld")]),
     # `gap` above is the overnight part; this is the other half of the same
     # split — the move since today's open, which can run the opposite way,
     # a reversal `chg` and `gap` can't show on their own. Typeable since
