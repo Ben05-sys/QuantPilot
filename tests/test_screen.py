@@ -89,6 +89,9 @@ def main():
     df["pct_52w_range"] = [96.0, 65.0, 40.0, 3.0, 55.0, 50.0]
     # XOM trades well below its sector's average P/E, NVDA well above its
     # own; AAPL and JNJ sit close enough to theirs to be unremarkable.
+    # NVDA's estimates point to strong growth, AAPL and JNJ to modest
+    # growth, XOM to a decline; PENNY and SPY carry no forward estimate.
+    df["eps_growth"] = [35.0, 8.0, -5.0, np.nan, 15.0, np.nan]
     df["pe_spread"] = [30.0, -5.0, -35.0, np.nan, -10.0, np.nan]
     # Same shape as pe_spread but independent values, so a test that
     # confused the two columns would still fail.
@@ -275,6 +278,14 @@ def main():
     check("and the quiet bucket catches the ones barely trading their float",
           syms(df[screen.mask(df, quiet_to)]) == ["AAPL", "JNJ"],
           syms(df[screen.mask(df, quiet_to)]))
+    strong = screen.filters_to_expr({"epsgrowth": "Strong growth 20%+"})
+    check("EPS growth dropdown catches the one estimate pointing up sharply",
+          syms(df[screen.mask(df, strong)]) == ["NVDA"],
+          syms(df[screen.mask(df, strong)]))
+    shrinking = screen.filters_to_expr({"epsgrowth": "Shrinking"})
+    check("and the shrinking bucket catches the one estimate pointing down",
+          syms(df[screen.mask(df, shrinking)]) == ["XOM"],
+          syms(df[screen.mask(df, shrinking)]))
     rich = screen.filters_to_expr({"pespread": "Rich (20%+ above)"})
     check("P/E vs sector dropdown catches the one priced well above peers",
           syms(df[screen.mask(df, rich)]) == ["NVDA"],

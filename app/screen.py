@@ -749,6 +749,12 @@ FILTER_SPECS = [
         ("Any", ""), ("Covered <75%", "0 < payout < 75"),
         ("Tight 75-100%", "75 < payout < 100"),
         ("Uncovered 100%+", "payout > 100")]),
+    # Forward estimate against trailing EPS — the growth term `peg`
+    # supplies but a bare P/E can't show. Typeable since it shipped with
+    # `peg`, same gap `payout` and the rest of this section just closed.
+    ("epsgrowth", "EPS Growth", [
+        ("Any", ""), ("Strong growth 20%+", "epsgrowth > 20"),
+        ("Growing", "epsgrowth > 0"), ("Shrinking", "epsgrowth < 0")]),
     # Cheap or rich against actual peers, not the whole market — a 30 P/E
     # is unremarkable in software and alarming in utilities. `pespread`
     # has been typeable since it shipped with no dropdown entry of its
