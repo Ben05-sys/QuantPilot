@@ -764,6 +764,29 @@ def main():
     check("gap_filled needs today's high/low, so it isn't prefiltered stale",
           "gap_filled" in screen.LIVE_COLUMNS
           and "gap_filled" not in screen.STATIC_SAFE)
+    gfd = derive(pd.DataFrame({
+        "symbol": ["FILLED", "UNFILLED", "FLAT"],
+        "name": ["FILLED", "UNFILLED", "FLAT"], "sector": ["T"] * 3,
+        "price": [1.0] * 3, "change_pct": [0.0] * 3,
+        "volume": [1.0] * 3, "avg_volume_3m": [1.0] * 3,
+        "market_cap": [1.0] * 3, "week52_high": [1.0] * 3,
+        "week52_low": [1.0] * 3, "sma50": [1.0] * 3, "sma200": [1.0] * 3,
+        "earnings_ts": [np.nan] * 3,
+        "open": [11.0, 11.0, 10.0], "prev_close": [10.0, 10.0, 10.0],
+        "day_low": [9.8, 10.5, 9.8], "day_high": [11.5, 11.5, 10.2],
+    }))
+    filled_f = screen.filters_to_expr(
+        {"gapfilled": "Filled — retraded the prior close"})
+    check("gap-filled dropdown catches the one whose low retraded the "
+          "prior close, not the one that gapped and held",
+          syms(gfd[screen.mask(gfd, filled_f)]) == ["FILLED"],
+          syms(gfd[screen.mask(gfd, filled_f)]))
+    unfilled_f = screen.filters_to_expr(
+        {"gapfilled": "Held — never came back"})
+    check("the held bucket catches the gap that stayed open, not the "
+          "flat open with nothing to fill",
+          syms(gfd[screen.mask(gfd, unfilled_f)]) == ["UNFILLED"],
+          syms(gfd[screen.mask(gfd, unfilled_f)]))
 
     print("\ngap held")
     check("CHEAP's low broke below its own open: the gap didn't hold, "

@@ -645,6 +645,17 @@ FILTER_SPECS = [
         ("Any", ""), ("Gapped up", "gap > 0"), ("Gapped up 4%+", "gap > 4"),
         ("Gapped down", "gap < 0"), ("Gapped down 2%+", "gap < -2"),
         ("Flat <1%", "-1 < gap < 1")]),
+    # `gap` above is the overnight move; this asks whether the move has
+    # since been given back — the low retraded yesterday's close on a gap
+    # up, or the high did on a gap down. A different question from
+    # `gapheld` below, which asks about *today's open*, not yesterday's
+    # close; `gapfilled` has been typeable since it shipped with no
+    # dropdown of its own. "Held" is written against `gap != 0` for the
+    # same reason `gapheld`'s "Broke" bucket is: a flat open has no gap to
+    # fill, so `gap_filled` reads null there, not False.
+    ("gapfilled", "Gap Filled", [
+        ("Any", ""), ("Filled — retraded the prior close", "gapfilled"),
+        ("Held — never came back", "gap != 0 and not gapfilled")]),
     # `gap` above is the overnight move; this is whether the open itself
     # held as a floor or ceiling for the rest of the session — the other
     # half of what "Gap-and-Go" screens on, typeable as `gapheld` since it
