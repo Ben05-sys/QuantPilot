@@ -92,6 +92,11 @@ def main():
     # NVDA's estimates point to strong growth, AAPL and JNJ to modest
     # growth, XOM to a decline; PENNY and SPY carry no forward estimate.
     df["eps_growth"] = [35.0, 8.0, -5.0, np.nan, 15.0, np.nan]
+    # P/E over eps_growth, same formula derive() uses: NVDA's high
+    # multiple is cheap next to its growth, AAPL's modest multiple is
+    # expensive next to its, JNJ sits in between; XOM's growth is
+    # negative and PENNY/SPY carry no P/E, so all three stay null.
+    df["peg"] = [52.1 / 35.0, 36.4 / 8.0, np.nan, np.nan, 24.8 / 15.0, np.nan]
     df["pe_spread"] = [30.0, -5.0, -35.0, np.nan, -10.0, np.nan]
     # Same shape as pe_spread but independent values, so a test that
     # confused the two columns would still fail.
@@ -286,6 +291,15 @@ def main():
     check("and the shrinking bucket catches the one estimate pointing down",
           syms(df[screen.mask(df, shrinking)]) == ["XOM"],
           syms(df[screen.mask(df, shrinking)]))
+    cheap_peg = screen.filters_to_expr({"peg": "Expensive 2+"})
+    check("PEG dropdown catches the one multiple expensive next to its "
+          "own growth",
+          syms(df[screen.mask(df, cheap_peg)]) == ["AAPL"],
+          syms(df[screen.mask(df, cheap_peg)]))
+    fair_peg = screen.filters_to_expr({"peg": "Fair 1-2"})
+    check("and the fair bucket catches the two priced in line with theirs",
+          syms(df[screen.mask(df, fair_peg)]) == ["JNJ", "NVDA"],
+          syms(df[screen.mask(df, fair_peg)]))
     rich = screen.filters_to_expr({"pespread": "Rich (20%+ above)"})
     check("P/E vs sector dropdown catches the one priced well above peers",
           syms(df[screen.mask(df, rich)]) == ["NVDA"],

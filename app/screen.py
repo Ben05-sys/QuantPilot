@@ -766,6 +766,14 @@ FILTER_SPECS = [
     ("epsgrowth", "EPS Growth", [
         ("Any", ""), ("Strong growth 20%+", "epsgrowth > 20"),
         ("Growing", "epsgrowth > 0"), ("Shrinking", "epsgrowth < 0")]),
+    # `pe` alone can't say whether a high multiple is justified; dividing
+    # it by `epsgrowth` above does. Null for anything `epsgrowth` or `pe`
+    # itself can't price, same as the ratio already is — `peg` has been
+    # typeable since it shipped with no dropdown of its own, the same gap
+    # `epsgrowth` just closed for the growth side alone.
+    ("peg", "PEG Ratio", [
+        ("Any", ""), ("Cheap <1", "0 < peg < 1"),
+        ("Fair 1-2", "1 < peg < 2"), ("Expensive 2+", "peg > 2")]),
     # Cheap or rich against actual peers, not the whole market — a 30 P/E
     # is unremarkable in software and alarming in utilities. `pespread`
     # has been typeable since it shipped with no dropdown entry of its
