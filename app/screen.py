@@ -834,6 +834,18 @@ FILTER_SPECS = [
         ("Up 2%+", "extchg > 2"), ("Up 5%+", "extchg > 5"),
         ("Down 2%+", "extchg < -2"), ("Down 5%+", "extchg < -5"),
         ("Pre-market", 'session == "PRE"'), ("After hours", 'session == "AH"')]),
+    # Whether the extended print is still bid in the same direction as the
+    # close, or fading it — typeable as `confirms` since it shipped but
+    # with no dropdown of its own until now. "Fades" is guarded by
+    # `extchg == extchg` (true wherever extchg is not NaN) rather than a
+    # bare `not confirms`: with no extended print at all `ext_confirms`
+    # reads null, and negating a null would wrongly count a quiet name as
+    # fading, the same trap `gap_held`'s dropdown already had to guard
+    # against. `extchg != 0` can't do that guard here the way it does for
+    # `gapheld`'s flat-open case — unlike a real zero, NaN != 0 is True.
+    ("extconfirms", "Ext Confirms", [
+        ("Any", ""), ("Confirms — still bid with the close", "confirms"),
+        ("Fades — against the close", "extchg == extchg and not confirms")]),
     ("country", "Country", [("Any", "")] + [
         (c, f'country == "{c}"') for c in [
             "United States", "China", "Canada", "Israel", "United Kingdom",

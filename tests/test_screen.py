@@ -867,6 +867,19 @@ def main():
           screen.resolve("confirms") == "ext_confirms"
           and "ext_confirms" in screen.LIVE_COLUMNS
           and "ext_confirms" not in screen.STATIC_SAFE)
+    ext_r = ext.reset_index()
+    confirms_f = screen.filters_to_expr(
+        {"extconfirms": "Confirms — still bid with the close"})
+    check("ext-confirms dropdown catches the one still bid with the "
+          "close, not the one fading it or the one with no print at all",
+          syms(ext_r[screen.mask(ext_r, confirms_f)]) == ["UP"],
+          syms(ext_r[screen.mask(ext_r, confirms_f)]))
+    fades_f = screen.filters_to_expr(
+        {"extconfirms": "Fades — against the close"})
+    check("the fades bucket catches the reversal, not the quiet name "
+          "with no extended print to compare",
+          syms(ext_r[screen.mask(ext_r, fades_f)]) == ["REVERSE"],
+          syms(ext_r[screen.mask(ext_r, fades_f)]))
 
     print("\nintraday percent")
     check("gapped up but sold off since the open reads negative",
