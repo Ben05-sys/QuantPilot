@@ -802,6 +802,15 @@ FILTER_SPECS = [
     ("rsmkt", "RS vs Market", [
         ("Any", ""), ("Beating by 3%+", "rsmkt > 3"),
         ("Lagging by 3%+", "rsmkt < -3")]),
+    # `rs`/`rsmkt` above ask whether a stock beats its own sector or the
+    # tape; this asks whether that sector itself is leading or lagging
+    # today, same question `sector_rank` has answered since it shipped
+    # with no dropdown of its own. The sector dropdown at the top of this
+    # list is the fixed 12-sector Nasdaq taxonomy, so bottom 3 of that set
+    # is rank 10 and up.
+    ("secrank", "Sector Performance", [
+        ("Any", ""), ("Top 3 sectors today", "sectorrank <= 3"),
+        ("Bottom 3 sectors today", "sectorrank >= 10")]),
     ("exdiv", "Ex-Dividend", [
         ("Any", ""),
         ("Goes ex today", "-1 < exdiv < 1"),

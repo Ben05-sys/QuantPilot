@@ -464,6 +464,31 @@ def main():
     check("everyone in a sector shares its rank",
           secrow["HALTED"]["sector_rank"] == secrow["A"]["sector_rank"])
 
+    # The dropdown's "bottom 3" bucket assumes the full fixed 12-sector
+    # taxonomy, so it needs all 12 present to mean anything.
+    twelve = _derive(pd.DataFrame({
+        "symbol": [f"S{i}" for i in range(1, 13)],
+        "name": [f"S{i}" for i in range(1, 13)],
+        "sector": ["Technology", "Health Care", "Finance", "Energy",
+                  "Consumer Discretionary", "Consumer Staples",
+                  "Industrials", "Basic Materials", "Real Estate",
+                  "Telecommunications", "Utilities", "Miscellaneous"],
+        "price": [100.0] * 12, "change_pct": list(range(12, 0, -1)),
+        "volume": [1e6] * 12, "avg_volume_3m": [1e6] * 12,
+        "market_cap": [1e9] * 12,
+        "week52_high": [120.0] * 12, "week52_low": [80.0] * 12,
+        "sma50": [100.0] * 12, "sma200": [100.0] * 12,
+        "earnings_ts": [np.nan] * 12,
+    }))
+    top3 = screen.filters_to_expr({"secrank": "Top 3 sectors today"})
+    check("top-3 bucket catches the three strongest sectors, not the rest",
+          sorted(twelve[screen.mask(twelve, top3)]["sector"]) ==
+          sorted(["Technology", "Health Care", "Finance"]))
+    bottom3 = screen.filters_to_expr({"secrank": "Bottom 3 sectors today"})
+    check("bottom-3 bucket catches the three weakest, the mirror of top-3",
+          sorted(twelve[screen.mask(twelve, bottom3)]["sector"]) ==
+          sorted(["Telecommunications", "Utilities", "Miscellaneous"]))
+
     check("alias is_adr also resolves", screen.resolve("is_adr") == "is_adr")
     check("ADRs narrow before re-pricing — domicile does not drift",
           "is_adr" in screen.STATIC_SAFE)
