@@ -838,6 +838,20 @@ FILTER_SPECS = [
         # The one people actually need: keep a screen clear of anything
         # about to be repriced by a print you didn't know was coming.
         ("Avoid — none within 7d", "not (0 < earnings < 7)")]),
+    # `earnings` above is calendar days out and blind to the open/close
+    # boundary; `earnings_soon` already does that work — a BMO report
+    # counts from the moment it's under 24h away, an AMC report only once
+    # today's own regular session has opened — but it has been typeable
+    # as `soon` since it shipped with no dropdown entry of its own, same
+    # gap `extconfirms` closed for after-hours. "Clear" is written as
+    # `soon == False`, not a bare `not soon`: with no earnings date at
+    # all, or an AMC report whose session state can't be read, `soon` is
+    # null, not False, and negating that null would wrongly call an
+    # unknown risk clear — the same trap `ext_confirms`'s dropdown
+    # already guards against.
+    ("soon", "Earnings Risk Tonight", [
+        ("Any", ""), ("Reporting within 24h", "soon"),
+        ("Clear — not within 24h", "soon == False")]),
     ("ext", "Ext Hours", [
         ("Any", ""), ("Moving", "extchg != 0"),
         ("Up 2%+", "extchg > 2"), ("Up 5%+", "extchg > 5"),

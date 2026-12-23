@@ -650,6 +650,22 @@ def main():
           screen.resolve("soon") == "earnings_soon"
           and "earnings_soon" in screen.LIVE_COLUMNS
           and "earnings_soon" not in screen.STATIC_SAFE)
+    soon_df = pd.DataFrame({
+        "earnings_soon": soon, "earnings_when": when}).reset_index(
+            names="symbol")
+    risk_f = screen.filters_to_expr({"soon": "Reporting within 24h"})
+    check("earnings-risk dropdown catches every BMO/AMC name under 24h "
+          "out, on the correct side of the session boundary, not the "
+          "ones still a full session away or already past it",
+          syms(soon_df[screen.mask(soon_df, risk_f)]) ==
+          ["AMC_OPEN", "AMC_SHUT", "BMO_NOSTATE", "BMO_OPEN", "BMO_SHUT"],
+          syms(soon_df[screen.mask(soon_df, risk_f)]))
+    clear_f = screen.filters_to_expr({"soon": "Clear — not within 24h"})
+    check("the clear bucket excludes NOSTATE too — an AMC report with no "
+          "session state to read is unknown risk, not cleared risk",
+          "NOSTATE" not in syms(soon_df[screen.mask(soon_df, clear_f)])
+          and "AMC_OPEN" not in syms(soon_df[screen.mask(soon_df, clear_f)]),
+          syms(soon_df[screen.mask(soon_df, clear_f)]))
 
     print("\nanalyst rating")
     from app.universe import _rating
