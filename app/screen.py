@@ -811,6 +811,16 @@ FILTER_SPECS = [
     ("secrank", "Sector Performance", [
         ("Any", ""), ("Top 3 sectors today", "sectorrank <= 3"),
         ("Bottom 3 sectors today", "sectorrank >= 10")]),
+    # `secrank` above ranks a stock's whole sector against the other
+    # eleven; this ranks the stock itself by size *within* that sector —
+    # a $2B name is a giant in Real Estate and a straggler in Technology,
+    # a distinction `mcap` alone can't draw. Typeable as `caprank` since
+    # cap_rank_sector shipped with no dropdown of its own, same gap
+    # `secrank` just closed for the sector side.
+    ("caprank", "Cap Rank in Sector", [
+        ("Any", ""), ("Sector's largest", "caprank == 1"),
+        ("Top 3 by cap in sector", "caprank <= 3"),
+        ("Outside the top 10", "caprank > 10")]),
     ("exdiv", "Ex-Dividend", [
         ("Any", ""),
         ("Goes ex today", "-1 < exdiv < 1"),

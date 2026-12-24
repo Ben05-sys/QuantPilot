@@ -489,6 +489,32 @@ def main():
           sorted(twelve[screen.mask(twelve, bottom3)]["sector"]) ==
           sorted(["Telecommunications", "Utilities", "Miscellaneous"]))
 
+    # Twelve names in one sector, distinct caps, so rank runs 1 (largest)
+    # to 12 (smallest) and the top/outside buckets each have a clean,
+    # unambiguous answer.
+    ranked = _derive(pd.DataFrame({
+        "symbol": [f"R{i}" for i in range(1, 13)],
+        "name": [f"R{i}" for i in range(1, 13)],
+        "sector": ["Technology"] * 12,
+        "price": [100.0] * 12, "change_pct": [0.0] * 12,
+        "volume": [1e6] * 12, "avg_volume_3m": [1e6] * 12,
+        "market_cap": [float(13 - i) * 1e9 for i in range(1, 13)],
+        "week52_high": [120.0] * 12, "week52_low": [80.0] * 12,
+        "sma50": [100.0] * 12, "sma200": [100.0] * 12,
+        "earnings_ts": [np.nan] * 12,
+    }))
+    largest = screen.filters_to_expr({"caprank": "Sector's largest"})
+    check("'sector's largest' bucket catches only the #1 cap in the sector",
+          ranked[screen.mask(ranked, largest)]["symbol"].tolist() == ["R1"])
+    top3cap = screen.filters_to_expr({"caprank": "Top 3 by cap in sector"})
+    check("'top 3 by cap' bucket catches the three biggest, not the rest",
+          sorted(ranked[screen.mask(ranked, top3cap)]["symbol"]) ==
+          ["R1", "R2", "R3"])
+    outside10 = screen.filters_to_expr({"caprank": "Outside the top 10"})
+    check("'outside top 10' bucket catches only the two smallest",
+          sorted(ranked[screen.mask(ranked, outside10)]["symbol"]) ==
+          ["R11", "R12"])
+
     check("alias is_adr also resolves", screen.resolve("is_adr") == "is_adr")
     check("ADRs narrow before re-pricing — domicile does not drift",
           "is_adr" in screen.STATIC_SAFE)
