@@ -4,6 +4,7 @@
     python tests/test_screen.py
 """
 
+import re
 import sys
 from pathlib import Path
 
@@ -26,6 +27,17 @@ def check(label, condition, detail=""):
     else:
         FAIL += 1
         print(f"  FAIL {label}  {detail}")
+
+
+_ONES = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6,
+         "seven": 7, "eight": 8, "nine": 9}
+_TENS = {"twenty": 20, "thirty": 30, "forty": 40, "fifty": 50}
+
+
+def _word_to_int(word):
+    """'thirty-nine' -> 39. Covers the range this count lives in."""
+    tens, _, ones = word.lower().partition("-")
+    return _TENS.get(tens, 0) + _ONES.get(ones, 0)
 
 
 def frame():
@@ -250,6 +262,19 @@ def main():
           all(isinstance(screen.mask(df, frag), pd.Series)
               for _, _, opts in screen.FILTER_SPECS
               for _, frag in opts))
+    # The README names every dropdown in prose and states a count up
+    # front. Each new filter commit bumps FILTER_SPECS but easily misses
+    # one or both of those — the exact drift that kept needing its own
+    # "fix the README's dropdown count" commit. Catch it in CI instead.
+    readme = (Path(__file__).resolve().parent.parent
+              / "README.md").read_text()
+    stated, named = re.search(
+        r"(\w[\w-]*) Finviz-style dropdowns \(([^)]*)\)", readme).groups()
+    check("README's dropdown count and name list match the code",
+          _word_to_int(stated) == len(screen.FILTER_SPECS)
+          == named.count(",") + 1,
+          (stated, _word_to_int(stated), named.count(",") + 1,
+           len(screen.FILTER_SPECS)))
     wild = screen.filters_to_expr({"atr": "Wild 6%+"})
     check("ATR dropdown picks only the name realized moving that hard",
           syms(df[screen.mask(df, wild)]) == ["PENNY"],

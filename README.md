@@ -94,14 +94,15 @@ from anywhere; right-click the tray icon for Open / Refresh / Quit.
 ## What it does
 
 **Screener** (`F2`) — the whole listed universe in a dense sortable grid.
-Thirty-seven Finviz-style dropdowns (sector, market cap, price, P/E,
+Thirty-nine Finviz-style dropdowns (sector, market cap, price, P/E,
 earnings yield, change, gap, gap filled, gap held, intraday change,
 relative volume, volume, dollar volume, 52-week range, range position,
 day range position, moving averages, golden-cross distance, volatility,
 volume trend, turnover, dividend, payout ratio, EPS growth, PEG ratio,
 P/E vs sector, P/B vs sector, relative strength vs sector, relative
-strength vs market, sector performance, ex-dividend, earnings, extended
-hours, extended-hours confirmation, country, ADR, type) plus a command
+strength vs market, sector performance, cap rank in sector, ex-dividend,
+earnings, earnings risk tonight, extended hours, extended-hours
+confirmation, country, ADR, type) plus a command
 line that takes free-text expressions. The grid virtualizes, so 7,000
 rows scroll like 40. Prices tick in place, **green on an uptick and red
 on a downtick**.
