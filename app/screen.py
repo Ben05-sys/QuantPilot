@@ -678,6 +678,15 @@ FILTER_SPECS = [
     ("relvol", "Rel Volume", [
         ("Any", ""), ("Over 1.5", "relvol > 1.5"), ("Over 2", "relvol > 2"),
         ("Over 5", "relvol > 5"), ("Under 0.5", "relvol < 0.5")]),
+    # `relvol` above is against the 3-month average, which an elevation
+    # that only started this week barely moves — the same old-baseline
+    # problem `volume_trend` was built to catch. `rel_volume_10d` already
+    # answers the faster question and has been typeable since it shipped,
+    # but like `atr` and `voltrend` before their own dropdowns, a
+    # filter-bar-only user had no way to ask for it.
+    ("relvol10", "Rel Volume (10d)", [
+        ("Any", ""), ("Over 1.5", "relvol10 > 1.5"), ("Over 2", "relvol10 > 2"),
+        ("Over 5", "relvol10 > 5"), ("Under 0.5", "relvol10 < 0.5")]),
     ("vol", "Volume", [
         ("Any", ""), ("Over 100K", "vol > 100k"), ("Over 500K", "vol > 500k"),
         ("Over 1M", "vol > 1m"), ("Over 10M", "vol > 10m")]),

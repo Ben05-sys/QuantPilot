@@ -123,6 +123,12 @@ def main():
     # its sector while quietly losing to the market — proof the two
     # readings aren't the same number twice.
     df["rs_market"] = [1.0, -1.0, 4.0, np.nan, -4.0, np.nan]
+    # Deliberately disagrees with rel_volume above: NVDA's 3-month
+    # baseline is still inflated by an old spike while this week has
+    # actually gone quiet, and AAPL's 3-month figure looks unremarkable
+    # while the last 10 days alone are building — the faster read
+    # `volume_trend` exists to catch and `relvol` can't.
+    df["rel_volume_10d"] = [0.40, 2.00, 1.00, 1.00, 1.00, 1.00]
     df["industry"] = ["Semiconductors", "Computer Manufacturing",
                       "Integrated oil", "Biotechnology: Laboratory",
                       "Pharmaceutical", None]
@@ -283,6 +289,15 @@ def main():
     check("and the quiet bucket catches the rest of that same range",
           syms(df[screen.mask(df, quiet)]) == ["AAPL", "JNJ", "SPY"],
           syms(df[screen.mask(df, quiet)]))
+    building10 = screen.filters_to_expr({"relvol10": "Over 1.5"})
+    check("10-day rel volume dropdown catches AAPL building, not NVDA "
+          "whose 3-month baseline is still inflated by an old spike",
+          syms(df[screen.mask(df, building10)]) == ["AAPL"],
+          syms(df[screen.mask(df, building10)]))
+    cooling10 = screen.filters_to_expr({"relvol10": "Under 0.5"})
+    check("and the under-0.5 bucket catches NVDA, not AAPL",
+          syms(df[screen.mask(df, cooling10)]) == ["NVDA"],
+          syms(df[screen.mask(df, cooling10)]))
     building = screen.filters_to_expr({"voltrend": "Building 120%+"})
     check("volume trend dropdown catches everyone building, not just JNJ",
           syms(df[screen.mask(df, building)]) ==
