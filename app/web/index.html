@@ -2825,6 +2825,12 @@ function renderTicker(d){
   kvc("Sector chg %", fpct(st.sector_change_pct,2), st.sector_change_pct);
   kv("Industry", esc(st.industry||"—"));
   kv("Exchange", esc(st.exchange||"—"));
+  // Country has been on every row since the first snapshot and already
+  // drives the China ADRs / European ADRs presets, but asking "where is
+  // this one actually listed" for a single name meant opening the Country
+  // filter dropdown and reading off which bucket it falls in. The column
+  // was already there; this is the missing line in the panel.
+  kv("Country", esc(st.country||"—"));
   // Years since listing, from ipo_year in the snapshot — computed in
   // universe.py and screenable as ipoage/yearslisted, but never shown
   // anywhere before. Blank, not 0, for a name with no ipo_year on file.
