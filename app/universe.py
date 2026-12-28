@@ -238,6 +238,10 @@ def _earnings_soon(days: pd.Series, when: pd.Series, state: pd.Series) -> pd.Ser
     """Under 24h out, on the session-boundary side that makes it tonight's
     risk. Null, never False, with no date or session state to judge it.
 
+    `DMH` is always false, whatever `days` says: it prints while the
+    exchange is open, so the regular session is standing between a holder
+    and the release the whole way — there is no stretch of being unable to
+    trade before it drops, which is the only thing this field asks about.
     A BMO report is never *not* overnight risk once it's under 24h out —
     it happens before any open, so `bmo` needs no session check at all,
     and that includes a missing one: the final null-out below used to
@@ -262,7 +266,7 @@ def _earnings_soon(days: pd.Series, when: pd.Series, state: pd.Series) -> pd.Ser
     pre = state.isin(("PRE", "PREPRE", "POSTPOST", "CLOSED"))
     known = state.notna()
     dmh, amc, bmo = when == "DMH", when == "AMC", when == "BMO"
-    soon = days.between(0, 1, inclusive="left") & (dmh | bmo | (amc & ~pre))
+    soon = days.between(0, 1, inclusive="left") & (bmo | (amc & ~pre))
     return soon.where(when.notna() & (dmh | bmo | known), None)
 
 

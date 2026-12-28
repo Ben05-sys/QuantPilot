@@ -670,14 +670,16 @@ def main():
     print("\nearnings-soon overnight exposure")
     from app.universe import _earnings_soon
     idx = ["AMC_OPEN", "AMC_SHUT", "AMC_WAIT", "AMC_NIGHT", "AMC_PREV_EVE",
-           "AMC_WEEKEND", "BMO_SHUT", "BMO_OPEN", "BMO_NOSTATE", "NOSTATE"]
-    days = pd.Series([0.3] * 10, index=idx)
+           "AMC_WEEKEND", "BMO_SHUT", "BMO_OPEN", "BMO_NOSTATE", "NOSTATE",
+           "DMH_SOON", "DMH_NOSTATE"]
+    days = pd.Series([0.3] * 12, index=idx)
     when = pd.Series(
         ["AMC", "AMC", "AMC", "AMC", "AMC", "AMC", "BMO", "BMO", "BMO",
-         "AMC"],
+         "AMC", "DMH", "DMH"],
         index=idx)
     state = pd.Series(["REGULAR", "POST", "PRE", "PREPRE", "POSTPOST",
-                       "CLOSED", "PRE", "REGULAR", None, None], index=idx)
+                       "CLOSED", "PRE", "REGULAR", None, None,
+                       "REGULAR", None], index=idx)
     soon = _earnings_soon(days, when, state)
     check("AMC tonight while the session is open is overnight risk",
           soon["AMC_OPEN"] is True)
@@ -712,6 +714,14 @@ def main():
     check("no session state to read is null, not a guess, for AMC, "
           "which actually needs it",
           soon["NOSTATE"] is None)
+    check("a report due during tomorrow's regular session is not "
+          "tonight's risk even under 24h out — the open stands between "
+          "a holder and the release the whole way, so there is no "
+          "stretch of being unable to trade before it prints",
+          soon["DMH_SOON"] is False)
+    check("DMH needs no session state either, for the same reason BMO "
+          "doesn't — it is always false on its own, never null",
+          soon["DMH_NOSTATE"] is False)
     check("soon resolves and is live, not static-safe",
           screen.resolve("soon") == "earnings_soon"
           and "earnings_soon" in screen.LIVE_COLUMNS
