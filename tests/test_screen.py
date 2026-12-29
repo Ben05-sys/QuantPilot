@@ -844,6 +844,15 @@ def main():
           "narrows safely stale",
           "range_52w_width" in screen.STATIC_SAFE
           and "range_52w_width" not in screen.LIVE_COLUMNS)
+    tight = screen.filters_to_expr({"width52": "Tight <60%"})
+    check("width52 dropdown catches FLAT's narrow 50% range",
+          syms(dv[screen.mask(dv, tight)]) == ["FLAT"],
+          syms(dv[screen.mask(dv, tight)]))
+    wide = screen.filters_to_expr({"width52": "Wide 120%+"})
+    check("and the wide bucket catches both names past 120%, "
+          "DEAR's 150% and CHEAP's 200%",
+          syms(dv[screen.mask(dv, wide)]) == ["CHEAP", "DEAR"],
+          syms(dv[screen.mask(dv, wide)]))
 
     print("\ngap percent")
     check("gapped up 5%", abs(row["CHEAP"]["gap_pct"] - 5.0) < 1e-9,

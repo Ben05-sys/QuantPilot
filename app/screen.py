@@ -711,6 +711,16 @@ FILTER_SPECS = [
         ("Any", ""), ("Near 52w high (>90%)", "pos52 > 90"),
         ("Upper half", "pos52 > 50"), ("Lower half", "pos52 < 50"),
         ("Near 52w low (<10%)", "pos52 < 10")]),
+    # `pos52` above says *where* price sits in the 52-week range; this is
+    # how wide that range is to begin with. Two names can read the same
+    # position and mean nothing alike — one's range is a tight channel,
+    # the other a wild swing — the same gap `range_52w_width` closes in
+    # the ticker panel. Screenable by typing `width52` already; this is
+    # its first dropdown.
+    ("width52", "52W Range Width", [
+        ("Any", ""), ("Tight <60%", "width52 < 60"),
+        ("Normal 60-120%", "60 < width52 < 120"),
+        ("Wide 120%+", "width52 > 120")]),
     # Where today's price sits in today's high/low, 0 to 100 — already
     # shown in the ticker panel and behind "Closing at the Highs", but
     # like `range52` above it had no dropdown of its own for a
