@@ -503,6 +503,15 @@ def main():
           and secrow["C"]["sector_rank"] == 2)
     check("everyone in a sector shares its rank",
           secrow["HALTED"]["sector_rank"] == secrow["A"]["sector_rank"])
+    secup = screen.filters_to_expr({"sectorchg": "Sector up 3%+"})
+    check("sector-today dropdown catches Technology's +10% move, rank "
+          "aside", sorted(sec[screen.mask(sec, secup)]["symbol"]) ==
+          ["A", "B", "HALTED"],
+          sorted(sec[screen.mask(sec, secup)]["symbol"]))
+    secdown = screen.filters_to_expr({"sectorchg": "Sector down 3%+"})
+    check("and the down bucket catches Energy's -10%, the mirror case",
+          sorted(sec[screen.mask(sec, secdown)]["symbol"]) == ["C", "D"],
+          sorted(sec[screen.mask(sec, secdown)]["symbol"]))
 
     # The dropdown's "bottom 3" bucket assumes the full fixed 12-sector
     # taxonomy, so it needs all 12 present to mean anything.

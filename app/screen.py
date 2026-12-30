@@ -830,6 +830,17 @@ FILTER_SPECS = [
     ("secrank", "Sector Performance", [
         ("Any", ""), ("Top 3 sectors today", "sectorrank <= 3"),
         ("Bottom 3 sectors today", "sectorrank >= 10")]),
+    # `secrank` above ranks a sector against the other eleven; this reads
+    # its actual move, which rank alone can't give. A top-3 sector on a
+    # quiet day might be up a fraction of a percent, and "top 3" and
+    # "genuinely moving" are different questions — this is the second
+    # one. Typeable as `sectorchg` since sector_change_pct shipped with
+    # no dropdown of its own.
+    ("sectorchg", "Sector Today", [
+        ("Any", ""), ("Sector up 1%+", "sectorchg > 1"),
+        ("Sector up 3%+", "sectorchg > 3"),
+        ("Sector down 1%+", "sectorchg < -1"),
+        ("Sector down 3%+", "sectorchg < -3")]),
     # `secrank` above ranks a stock's whole sector against the other
     # eleven; this ranks the stock itself by size *within* that sector —
     # a $2B name is a giant in Real Estate and a straggler in Technology,
