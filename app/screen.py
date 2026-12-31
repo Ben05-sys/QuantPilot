@@ -632,6 +632,16 @@ FILTER_SPECS = [
     ("eyield", "Earnings Yield", [
         ("Any", ""), ("Rich 6%+", "eyield > 6"), ("Fair 3-6%", "3 < eyield < 6"),
         ("Thin <3%", "0 < eyield < 3"), ("Losing money", "eyield < 0")]),
+    # Yahoo's consensus, 1 (Strong Buy) to 5 (Strong Sell) — lower is more
+    # bullish, the opposite direction of every other number on this list,
+    # which is exactly why it has been typeable as `rating` since it
+    # shipped but never had a dropdown: the wrong-way scale makes "over"
+    # and "under" easy to get backwards without the labels spelling out
+    # which end is which.
+    ("rating", "Analyst Rating", [
+        ("Any", ""), ("Strong Buy <1.5", "0 < rating < 1.5"),
+        ("Buy <2.5", "0 < rating < 2.5"), ("Hold 2.5-3.5", "2.5 < rating < 3.5"),
+        ("Sell 3.5+", "rating > 3.5")]),
     ("chg", "Change", [
         ("Any", ""), ("Up", "chg > 0"), ("Up 3%+", "chg > 3"),
         ("Up 5%+", "chg > 5"), ("Down", "chg < 0"), ("Down 3%+", "chg < -3"),

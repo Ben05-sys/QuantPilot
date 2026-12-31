@@ -75,6 +75,10 @@ def main():
     df["sma_spread"] = (df["sma50"] - df["sma200"]) / df["sma200"] * 100
     df["eps_ttm"] = df["price"] / df["pe"]
     df["earnings_yield"] = df["eps_ttm"] / df["price"] * 100
+    # Yahoo's scale: 1 is Strong Buy, 5 is Strong Sell. NVDA is a strong
+    # buy, AAPL a plain buy, JNJ a hold, XOM a sell; PENNY and SPY carry
+    # no analyst coverage at all.
+    df["analyst_rating"] = [1.3, 2.1, 3.8, np.nan, 3.0, np.nan]
     df["quote_type"] = ["EQUITY"] * 5 + ["ETF"]
     # XOM gapped up and held it on real volume; NVDA gapped as big but gave
     # it back; AAPL held a gap too small to matter for relvol.
@@ -365,6 +369,16 @@ def main():
     check("and the thin bucket catches the ones priced for growth",
           syms(df[screen.mask(df, thin_ey)]) == ["AAPL", "NVDA"],
           syms(df[screen.mask(df, thin_ey)]))
+    strong_buy = screen.filters_to_expr({"rating": "Buy <2.5"})
+    check("analyst rating dropdown catches both names Wall Street likes, "
+          "not the hold or the sell",
+          syms(df[screen.mask(df, strong_buy)]) == ["AAPL", "NVDA"],
+          syms(df[screen.mask(df, strong_buy)]))
+    sell_rated = screen.filters_to_expr({"rating": "Sell 3.5+"})
+    check("and the sell bucket catches the one Wall Street is bearish on, "
+          "not the hold sitting just below it",
+          syms(df[screen.mask(df, sell_rated)]) == ["XOM"],
+          syms(df[screen.mask(df, sell_rated)]))
     beating = screen.filters_to_expr({"rs": "Beating by 3%+"})
     check("RS vs sector dropdown catches the one running ahead of its peers",
           syms(df[screen.mask(df, beating)]) == ["NVDA"],
