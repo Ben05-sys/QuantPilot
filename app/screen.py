@@ -919,6 +919,15 @@ FILTER_SPECS = [
     ("extconfirms", "Ext Confirms", [
         ("Any", ""), ("Confirms — still bid with the close", "confirms"),
         ("Fades — against the close", "extchg == extchg and not confirms")]),
+    # Years since listing — only `ipo_year` is in the snapshot, so this is
+    # a year, not a date, good enough to separate this year's debuts from
+    # last decade's names. Typeable as `ipoage`/`yearslisted` since
+    # ipo_age_years shipped with no dropdown of its own, same gap the
+    # rest of this list has been closing one field at a time.
+    ("ipoage", "IPO Age", [
+        ("Any", ""), ("New — IPO'd this year", "ipoage < 1"),
+        ("Recent — last 3 years", "ipoage < 3"),
+        ("Seasoned — 10+ years", "ipoage >= 10")]),
     ("country", "Country", [("Any", "")] + [
         (c, f'country == "{c}"') for c in [
             "United States", "China", "Canada", "Israel", "United Kingdom",

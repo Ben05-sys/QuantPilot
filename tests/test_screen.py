@@ -6,6 +6,7 @@
 
 import re
 import sys
+from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -15,6 +16,12 @@ import pandas as pd
 
 from app import screen
 from app.screen import ScreenError
+from app.universe import EASTERN
+
+# ipo_age_years is this_year - ipo_year, read in exchange time same as
+# derive() — computed once here so the synthetic ipo_year values below
+# stay correct no matter what day this suite runs.
+_THIS_YEAR = datetime.now(EASTERN).year
 
 PASS = FAIL = 0
 
@@ -800,6 +807,9 @@ def main():
         "sma50": [2.0, 200.0, 50.0, 10.0],
         "sma200": [2.0, 200.0, 50.0, 10.0],
         "earnings_ts": [np.nan] * 4,
+        # CHEAP IPO'd this year, DEAR two years ago, FLAT fifteen years
+        # ago, NOTRADE's listing year is simply unknown.
+        "ipo_year": [_THIS_YEAR, _THIS_YEAR - 2, _THIS_YEAR - 15, np.nan],
     }))
     row = dict(zip(dv["symbol"], dv.to_dict("records"), strict=True))
     check("dollar volume is price x volume",
@@ -876,6 +886,23 @@ def main():
           "DEAR's 150% and CHEAP's 200%",
           syms(dv[screen.mask(dv, wide)]) == ["CHEAP", "DEAR"],
           syms(dv[screen.mask(dv, wide)]))
+
+    print("\nIPO age")
+    check("this year's listing reads 0", row["CHEAP"]["ipo_age_years"] == 0,
+          row["CHEAP"]["ipo_age_years"])
+    check("an unknown listing year stays null, not zero",
+          row["NOTRADE"]["ipo_age_years"] != row["NOTRADE"]["ipo_age_years"],
+          row["NOTRADE"]["ipo_age_years"])
+    check("ipoage resolves", screen.resolve("ipoage") == "ipo_age_years")
+    new_f = screen.filters_to_expr({"ipoage": "New — IPO'd this year"})
+    check("the new-listing dropdown catches only CHEAP, not DEAR's two "
+          "years or NOTRADE's unknown year",
+          syms(dv[screen.mask(dv, new_f)]) == ["CHEAP"],
+          syms(dv[screen.mask(dv, new_f)]))
+    seasoned_f = screen.filters_to_expr({"ipoage": "Seasoned — 10+ years"})
+    check("the seasoned bucket catches FLAT's fifteen years, not DEAR's two",
+          syms(dv[screen.mask(dv, seasoned_f)]) == ["FLAT"],
+          syms(dv[screen.mask(dv, seasoned_f)]))
 
     print("\ngap percent")
     check("gapped up 5%", abs(row["CHEAP"]["gap_pct"] - 5.0) < 1e-9,
